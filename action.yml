@@ -1,0 +1,32 @@
+name: dispatch-next
+description: Dispatch the next deployment in the sequence
+
+inputs:
+  TAG:
+    description: The tag of the release to promote
+    required: true
+  MAKE_LATEST:
+    description: Should this release be marked as latest?
+    required: false
+    default: 'false'
+  GITHUB_TOKEN:
+    description: Optional Github token to use for the action
+    required: false
+
+runs:
+  using: composite
+  steps:
+    -
+      shell: bash
+      env:
+        TAG: ${{ inputs.TAG }}
+        MAKE_LATEST: ${{ inputs.MAKE_LATEST }}
+        GH_TOKEN: ${{ inputs.GITHUB_TOKEN || github.token }}
+      run: |
+        # Promote prerelease to release
+        
+        if [[ "$MAKE_LATEST" == "true" ]]; then
+          gh release edit "$TAG" --prerelease=false --latest
+        else
+          gh release edit "$TAG" --prerelease=false
+        fi
